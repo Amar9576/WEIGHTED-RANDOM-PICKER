@@ -14,21 +14,19 @@ public class WeightedRandomPicker<T> {
 
         if (items == null || items.isEmpty()) {
             throw new IllegalArgumentException(
-                    "Items list cannot be empty"
+                    "Items list cannot be null or empty."
             );
         }
 
         if (random == null) {
             throw new IllegalArgumentException(
-                    "Random source cannot be null"
+                    "Random source cannot be null."
             );
         }
-
 
         this.items = new ArrayList<>();
         this.cumulativeWeights = new ArrayList<>();
         this.random = random;
-
 
         long cumulative = 0;
 
@@ -37,31 +35,34 @@ public class WeightedRandomPicker<T> {
 
             if (item == null) {
                 throw new IllegalArgumentException(
-                        "Item cannot be null"
+                        "Item cannot be null."
                 );
             }
 
 
             if (item.weight < 0) {
                 throw new IllegalArgumentException(
-                        "Weight cannot be negative"
+                        "Weight cannot be negative."
                 );
             }
 
 
-            if (item.weight > 0) {
-
-                cumulative += item.weight;
-
-                this.items.add(item);
-                this.cumulativeWeights.add(cumulative);
+            // Ignore zero-weight items
+            if (item.weight == 0) {
+                continue;
             }
+
+
+            cumulative += item.weight;
+
+            this.items.add(item);
+            this.cumulativeWeights.add(cumulative);
         }
 
 
         if (cumulative == 0) {
             throw new IllegalArgumentException(
-                    "Total weight must be greater than zero"
+                    "At least one item must have positive weight."
             );
         }
 
@@ -73,7 +74,6 @@ public class WeightedRandomPicker<T> {
 
     public T pick() {
 
-
         long value = random.nextLong(totalWeight);
 
 
@@ -81,14 +81,14 @@ public class WeightedRandomPicker<T> {
         int right = cumulativeWeights.size() - 1;
 
 
-        while(left < right) {
+        while (left < right) {
 
-            int mid = left + (right-left)/2;
+            int mid = left + (right - left) / 2;
 
 
-            if(value < cumulativeWeights.get(mid)) {
+            if (value < cumulativeWeights.get(mid)) {
                 right = mid;
-            }
+            } 
             else {
                 left = mid + 1;
             }
@@ -114,7 +114,6 @@ public class WeightedRandomPicker<T> {
 
 
 
-    // Example execution
     public static void main(String[] args) {
 
 
@@ -136,12 +135,11 @@ public class WeightedRandomPicker<T> {
                 );
 
 
-        for(int i=0;i<10;i++)
-        {
+        for (int i = 0; i < 10; i++) {
+
             System.out.println(
                     picker.pick()
             );
         }
-
     }
-} 
+}
